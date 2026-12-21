@@ -1,2 +1,2 @@
 # LabVault-EDI-project
-LabVault – Automated Hardware Inventory &amp; Component Issue Tracking System
+LabVault - Automated Hardware Inventory & Component Issue Tracking System
