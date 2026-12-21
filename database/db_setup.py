@@ -12,6 +12,14 @@ def get_connection() -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
 
+def _ensure_student_branch_column(conn: sqlite3.Connection) -> None:
+    """Add branch column to existing SQLite DBs without losing data."""
+    cols = {
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(students)").fetchall()
+    }
+    if "branch" not in cols:
+        conn.execute("ALTER TABLE students ADD COLUMN branch TEXT;")
 
 def init_db() -> None:
     """Create tables for components, students, and issue/return logs."""
@@ -30,6 +38,7 @@ def init_db() -> None:
     CREATE TABLE IF NOT EXISTS students (
         prn TEXT PRIMARY KEY,
         name TEXT NOT NULL,
+        branch TEXT,
         division TEXT,
         email TEXT,
         phone TEXT
@@ -53,6 +62,7 @@ def init_db() -> None:
 
     with get_connection() as conn:
         conn.executescript(schema_sql)
+        _ensure_student_branch_column(conn)
         conn.commit()
 
 

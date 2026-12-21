@@ -74,6 +74,7 @@ with st.sidebar:
     with st.form("register_student_form", clear_on_submit=True):
         prn = st.text_input("PRN *", placeholder="e.g., 12610045")
         student_name = st.text_input("Full Name *", placeholder="e.g., Rohan Kulkarni")
+        branch = st.text_input("Branch", placeholder="e.g., ENTC")
         division = st.text_input("Division", placeholder="e.g., A")
         email = st.text_input("Email")
         phone = st.text_input("Phone")
@@ -82,6 +83,7 @@ with st.sidebar:
                 rec = register_student(
                     prn=prn,
                     name=student_name,
+                    branch=branch or None,
                     division=division or None,
                     email=email or None,
                     phone=phone or None,
