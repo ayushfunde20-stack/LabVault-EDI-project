@@ -19,6 +19,7 @@ def _normalize_date(date_str: str) -> str:
 def register_student(
     prn: str,
     name: str,
+    branch: Optional[str] = None, 
     division: Optional[str] = None,
     email: Optional[str] = None,
     phone: Optional[str] = None,
@@ -30,27 +31,31 @@ def register_student(
     if not prn_clean or not name_clean:
         raise ValueError("Student PRN and name are required.")
 
+    branch_clean = branch.strip() if branch and branch.strip() else None
+    division_clean = division.strip() if division and division.strip() else None
+
     with get_connection() as conn:
         if upsert:
             conn.execute(
                 """
-                INSERT INTO students (prn, name, division, email, phone)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO students (prn, name, branch, division, email, phone)
+                VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT(prn) DO UPDATE SET
                     name = excluded.name,
+                    branch = COALESCE(excluded.branch, students.branch),
                     division = COALESCE(excluded.division, students.division),
                     email = COALESCE(excluded.email, students.email),
                     phone = COALESCE(excluded.phone, students.phone)
                 """,
-                (prn_clean, name_clean, division, email, phone),
+                (prn_clean, name_clean, branch_clean, division_clean, email, phone),
             )
         else:
             conn.execute(
                 """
-                INSERT INTO students (prn, name, division, email, phone)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO students (prn, name, branch, division, email, phone)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                (prn_clean, name_clean, division, email, phone),
+                (prn_clean, name_clean, branch_clean, division_clean, email, phone),
             )
         conn.commit()
         row = conn.execute("SELECT * FROM students WHERE prn = ?", (prn_clean,)).fetchone()
@@ -287,6 +292,7 @@ def get_issue_logs(
             c.name AS component_name,
             l.student_prn,
             s.name AS student_name,
+            s.branch AS student_branch,
             s.division,
             l.quantity,
             l.issue_date,
