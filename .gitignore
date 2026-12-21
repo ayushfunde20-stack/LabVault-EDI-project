@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# database and qr
+database/labvault.db
+qr_codes/*.png
